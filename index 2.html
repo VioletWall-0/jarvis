@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#02040c">
+<title>Jarvis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500&display=swap');
+:root{--c:#22d3ee;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#02040c;color:#e6f6ff;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#0a1638,#02040c 70%)}
+.fx #bg::before{content:"";position:absolute;inset:0;opacity:.13;background:linear-gradient(var(--c) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,var(--c) 1px,transparent 1px) 0 0/34px 34px}
+.fx #bg::after{content:"";position:absolute;left:0;right:0;height:90px;background:linear-gradient(transparent,var(--c),transparent);opacity:.09;animation:scan 6s linear infinite}
+@keyframes scan{from{top:-90px}to{top:100%}}
+#app{position:relative;height:100%;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px);max-width:560px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;letter-spacing:.12em;font-weight:300;text-shadow:0 0 12px var(--c)}
+#state{font-size:13px;color:var(--c)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit;background:#0b1430;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;padding:10px}
+button{min-width:46px;min-height:46px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--c)}
+#orb{flex:1;min-height:0;width:100%}
+#hud{height:28%;overflow-y:auto;padding:12px;border-radius:16px;background:rgba(10,20,48,.55);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);backdrop-filter:blur(8px);line-height:1.5;margin-bottom:10px}
+#you{opacity:.65;margin-bottom:8px}
+form{display:flex;gap:8px}
+#text{flex:1;min-width:0}
+#mic.on{background:var(--c);color:#02040c;box-shadow:0 0 22px var(--c)}
+#mic{touch-action:none;user-select:none;-webkit-user-select:none}
+dialog{margin:auto 0 0 auto;width:min(420px,100%);max-width:100%;height:100%;max-height:100%;border:0;border-left:1px solid var(--c);background:#050b1f;color:inherit;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+h2{font-size:15px;color:var(--c);margin:20px 0 4px}
+label{display:block;font-size:14px;margin-top:10px}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px}
+label.row{display:flex;justify-content:space-between;align-items:center}
+label.row input{width:22px;height:22px;accent-color:var(--c)}
+input[type=range]{accent-color:var(--c);padding:0}
+.wide{width:100%;margin-top:10px}
+#log{font-size:13px;white-space:pre-wrap;max-height:220px;overflow-y:auto;margin-top:8px;opacity:.85}
+#toast{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 64px);padding:12px;border-radius:12px;background:#2a0b16;border:1px solid #ff4d6d;box-shadow:0 0 18px #ff4d6d88;display:none;z-index:9}
+@media(prefers-reduced-motion:reduce){.fx #bg::after{animation:none;display:none}}
+body{font-family:"Chakra Petch",-apple-system,sans-serif}
+#bg{background:radial-gradient(ellipse 90% 55% at 50% 38%,color-mix(in srgb,var(--c) 16%,#030712),#01030a 75%)}
+.fx #bg::before{opacity:.07;background-size:44px 44px;-webkit-mask:radial-gradient(circle at 50% 40%,#000,transparent 75%);mask:radial-gradient(circle at 50% 40%,#000,transparent 75%)}
+.fx #bg::after{opacity:.05}
+header{padding:0 4px 10px;border-bottom:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+h1{font-size:22px;font-weight:300;letter-spacing:.32em;text-transform:uppercase}
+#state{font-size:12px;opacity:.85}
+#state::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);margin-right:7px;vertical-align:1px}
+button,input,select,textarea{background:rgba(148,197,255,.06);border-color:color-mix(in srgb,var(--c) 25%,transparent)}
+select option{background:#050b1f}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+#gear,#mic,#form button{border-radius:50%;width:48px;height:48px;flex:none;padding:0}
+#form{padding:6px;border-radius:32px;background:rgba(10,20,45,.7);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+#text{border:0;background:none;outline:0}
+#mic{border-color:var(--c);color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+#hud{height:24%;border:0;border-radius:4px;background:linear-gradient(color-mix(in srgb,var(--c) 9%,transparent),transparent);border-top:1px solid color-mix(in srgb,var(--c) 55%,transparent);text-align:center;font-weight:300;font-size:17px}
+#you{font-size:13px;color:var(--c)}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+<header><div><h1 id="title">Jarvis</h1><div id="state">Hazır</div></div><button id="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></header>
+<canvas id="orb"></canvas>
+<div id="hud" aria-live="polite"><div id="you"></div><div id="bot">Mikrofona dokun ya da yaz.</div></div>
+<form id="form"><button type="button" id="mic" aria-label="Mikrofon"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="text" placeholder="Mesaj yaz" autocomplete="off"><button aria-label="Gönder"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+</div>
+<div id="toast" role="alert"></div>
+
+<dialog id="panel">
+<button class="wide" id="close">Kapat</button>
+<h2>Kimlik</h2>
+<label>Asistanın adı<input data-k="name"></label>
+<label>Sana hitabı<input data-k="title"></label>
+<h2>Kişilik</h2>
+<label>Şablon<select data-k="persona"><option value="pro">Ciddi ve profesyonel</option><option value="fun">Esprili ve samimi</option><option value="mil">Kısa ve öz askeri</option><option value="own">Kendi talimatım</option></select></label>
+<label>Kendi talimatın<textarea data-k="prompt" rows="3"></textarea></label>
+<h2>API ve model</h2>
+<label>Sağlayıcı<select data-k="provider"><option value="demo">Demo modu</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
+<label>Gemini anahtarı<input type="password" data-k="gkey" autocomplete="off"></label>
+<label>Gemini modeli<input data-k="gmodel"></label>
+<label>OpenAI anahtarı<input type="password" data-k="okey" autocomplete="off"></label>
+<label>OpenAI modeli<input data-k="omodel"></label>
+<h2>Ses</h2>
+<label>Dil<select data-k="lang"><option value="tr-TR">Türkçe</option><option value="en-US">English</option><option value="de-DE">Deutsch</option></select></label>
+<label>Ses<select data-k="voice" id="voices"></select></label>
+<label>Hız<input type="range" data-k="rate" min="0.5" max="2" step="0.1"></label>
+<label>Ton<input type="range" data-k="pitch" min="0" max="2" step="0.1"></label>
+<button class="wide" id="test">Sesi test et</button>
+<label>Mikrofon modu<select data-k="mode"><option value="hands">Eller serbest</option><option value="push">Bas-konuş</option></select></label>
+<label class="row">Cevaptan sonra tekrar dinle<input type="checkbox" data-k="auto"></label>
+<h2>Görünüm</h2>
+<label>Tema rengi<select data-k="color"><option value="#22d3ee">Iron Man mavisi</option><option value="#ff3b4e">Ultron kırmızısı</option><option value="#2dff7a">Matrix yeşili</option><option value="#b56cff">Mor neon</option><option value="#ffc83d">Altın sarısı</option></select></label>
+<label>Küre stili<select data-k="style"><option value="fluid">Akışkan küre</option><option value="rings">Arc reactor</option><option value="wave">Ses dalgası</option></select></label>
+<label class="row">Izgara ve tarama efekti<input type="checkbox" data-k="fx"></label>
+<h2>Sohbet geçmişi</h2>
+<div id="log"></div>
+<button class="wide" id="wipe">Geçmişi sıfırla</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Ayarlar kaydedilemedi.')}};
+const S=Object.assign({name:'Jarvis',title:'Efendim',persona:'pro',prompt:'',provider:'demo',gkey:'',okey:'',gmodel:'gemini-3.8-flash',omodel:'gpt-6-luna',lang:'tr-TR',voice:'',rate:1,pitch:1,mode:'hands',auto:true,color:'#22d3ee',style:'fluid',fx:true},load('cfg',{}));
+let hist=load('hist',[]),state='idle',rec=null,active=false,level=0,boost=0,analyser=null,typer,toastT;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+function toast(m){const t=$('toast');t.textContent='⚠️ '+m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',5000)}
+function setState(s){state=s;$('state').textContent={idle:'Hazır',listen:'Dinliyorum',think:'Düşünüyorum',speak:'Konuşuyorum'}[s];$('mic').classList.toggle('on',s==='listen')}
+function apply(){document.documentElement.style.setProperty('--c',S.color);document.body.classList.toggle('fx',S.fx);$('title').textContent=document.title=S.name||'Asistan'}
+
+/* Ayarlar */
+document.querySelectorAll('[data-k]').forEach(el=>{
+  const k=el.dataset.k,box=el.type==='checkbox';
+  if(box)el.checked=S[k];else el.value=S[k];
+  el.addEventListener('input',()=>{S[k]=box?el.checked:el.value;save('cfg',S);apply();if(k==='lang')voices()});
+});
+function voices(){
+  if(!window.speechSynthesis)return;
+  const list=speechSynthesis.getVoices().slice().sort((a,b)=>b.lang.startsWith('tr')-a.lang.startsWith('tr'));
+  $('voices').replaceChildren(new Option('Otomatik',''),...list.map(v=>new Option(`${v.name} (${v.lang})`,v.voiceURI)));
+  $('voices').value=S.voice;
+}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=voices;
+function showLog(){$('log').textContent=hist.map(m=>(m.role==='user'?'Sen: ':S.name+': ')+m.text).join('\n\n')||'Henüz konuşma yok.'}
+$('gear').onclick=()=>{stopListen();voices();showLog();$('panel').showModal()};
+$('close').onclick=()=>$('panel').close();
+$('wipe').onclick=()=>{hist=[];save('hist',hist);showLog();$('you').textContent=$('bot').textContent=''};
+$('test').onclick=()=>speak(`Merhaba ${S.title}, ben ${S.name}.`,true);
+
+/* Ses çıkışı */
+let unlocked=false;
+function unlock(){if(unlocked||!window.speechSynthesis)return;unlocked=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+function speak(text,test){
+  const done=()=>{if(state!=='speak')return;setState('idle');if(!test&&S.auto&&(active||S.mode==='push'))startListen();else active=false};
+  if(!window.speechSynthesis){setState('speak');return done()}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=S.lang;u.rate=+S.rate;u.pitch=+S.pitch;
+  const v=speechSynthesis.getVoices().find(v=>v.voiceURI===S.voice);
+  if(v)u.voice=v;
+  u.onboundary=()=>boost=1;
+  u.onend=u.onerror=()=>{if(speak.cur===u)done()};
+  speak.cur=u;setState('speak');speechSynthesis.speak(u);
+}
+
+/* Ses girişi */
+async function meter(){
+  // iOS'ta ikinci mikrofon akışı konuşma tanımayı bozabildiği için atlanır
+  if(iOS||analyser||!navigator.mediaDevices)return;
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),a=new AudioContext();analyser=a.createAnalyser();analyser.fftSize=256;a.createMediaStreamSource(s).connect(analyser)}catch{}
+}
+function startListen(){
+  if(!SR){active=false;return toast('Bu tarayıcı ses tanımayı desteklemiyor. Yazarak devam edebilirsin.')}
+  if(rec||state==='think')return;
+  let final='',heard='';
+  const r=rec=new SR();
+  r.lang=S.lang;r.interimResults=true;r.continuous=S.mode==='push';
+  r.onresult=e=>{final='';heard='';for(const x of e.results){heard+=x[0].transcript;if(x.isFinal)final+=x[0].transcript}$('you').textContent=heard;boost=1};
+  r.onerror=e=>{
+    if(e.error==='no-speech'||e.error==='aborted')return;
+    active=false;
+    toast(/not-allowed|service-not/.test(e.error)?'Mikrofon izni yok. Safari ayarlarından izin ver ve Siri ile Dikte açık olsun.':'Ses tanıma hatası: '+e.error);
+  };
+  r.onend=()=>{
+    if(rec!==r)return;
+    rec=null;setState('idle');
+    const t=(final||heard).trim();
+    if(t)ask(t);else if(active&&S.mode==='hands')setTimeout(()=>active&&state==='idle'&&startListen(),400);
+  };
+  try{r.start();setState('listen');meter()}catch{rec=null;active=false;toast('Mikrofon başlatılamadı. Tekrar dokun.')}
+}
+function stopListen(){active=false;if(rec){const r=rec;rec=null;r.abort();setState('idle')}}
+function hush(){if(state==='speak'){speak.cur=null;speechSynthesis?.cancel();setState('idle')}}
+const mic=$('mic');
+mic.onclick=()=>{unlock();if(S.mode!=='hands')return;if(rec)return stopListen();hush();active=true;startListen()};
+mic.onpointerdown=e=>{if(S.mode!=='push')return;e.preventDefault();unlock();hush();mic.setPointerCapture(e.pointerId);startListen()};
+mic.onpointerup=mic.onpointercancel=()=>{if(S.mode==='push')rec?.stop()};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(!t||state==='think')return;unlock();stopListen();hush();$('text').value='';ask(t)};
+
+/* Beyin */
+function system(){
+  const p={pro:'Ciddi, profesyonel ve nazik bir asistansın.',fun:'Esprili, samimi bir dost gibisin.',mil:'Askeri netlikte, çok kısa cevap verirsin.',own:S.prompt}[S.persona];
+  return `Adın ${S.name}. Kullanıcıya "${S.title}" diye hitap et. ${p} Cevapların sesli okunacak: kısa tut, markdown ve emoji kullanma. Cevap dili: ${S.lang}. Şu an: ${new Date().toLocaleString(S.lang)}.`;
+}
+function demo(q){
+  const s=q.toLocaleLowerCase('tr'),t=S.title;
+  if(s.includes('saat'))return `Saat ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}, ${t}.`;
+  if(s.includes('tarih')||s.includes('gün'))return `Bugün ${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}, ${t}.`;
+  if(s.includes('hava'))return `Demo modunda canlı hava durumu yok, ${t}.`;
+  if(s.includes('tanıt')||s.includes('kimsin'))return `Ben ${S.name}, sesli yapay zeka asistanınım, ${t}.`;
+  if(s.includes('selam')||s.includes('merhaba'))return `Merhaba ${t}, emrinizdeyim.`;
+  return `Demo modundayım, ${t}. Gerçek sohbet için ayarlardan API anahtarı gir.`;
+}
+async function post(url,headers,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:AbortSignal.timeout?.(30000)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(`${r.status}: ${d.error?.message||'İstek başarısız'}`);
+  return d;
+}
+async function brain(q){
+  let h=hist.slice(-11);
+  while(h.length&&h[0].role!=='user')h.shift();
+  if(S.provider==='gemini'&&S.gkey){
+    const d=await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.gmodel.trim())}:generateContent`,{'x-goog-api-key':S.gkey.trim()},
+      {systemInstruction:{parts:[{text:system()}]},contents:h.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}))});
+    return d.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('')||'Boş cevap geldi.';
+  }
+  if(S.provider==='openai'&&S.okey){
+    const d=await post('https://api.openai.com/v1/chat/completions',{Authorization:'Bearer '+S.okey.trim()},
+      {model:S.omodel.trim(),messages:[{role:'system',content:system()},...h.map(m=>({role:m.role,content:m.text}))]});
+    return d.choices?.[0]?.message?.content||'Boş cevap geldi.';
+  }
+  return demo(q);
+}
+function type(text){
+  clearInterval(typer);let i=0;const b=$('bot');
+  typer=setInterval(()=>{b.textContent=text.slice(0,i+=2);$('hud').scrollTop=1e6;if(i>=text.length)clearInterval(typer)},30);
+}
+async function ask(q){
+  $('you').textContent=q;clearInterval(typer);$('bot').textContent='…';setState('think');
+  hist.push({role:'user',text:q});
+  try{
+    const a=await brain(q);
+    hist.push({role:'assistant',text:a});hist=hist.slice(-60);save('hist',hist);
+    type(a);
+    if($('panel').open){setState('idle');showLog()}else speak(a);
+  }catch(e){
+    hist.pop();active=false;setState('idle');$('bot').textContent='';
+    toast('Bağlantı hatası. Anahtarı ve model adını kontrol et. '+e.message);
+  }
+}
+
+/* Küre */
+const cv=$('orb'),g=cv.getContext('2d'),buf=new Uint8Array(128);
+let spin=0,last=0;
+function draw(now){
+  requestAnimationFrame(draw);
+  const d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight,t=now/1000,dt=Math.min(t-last,.05);last=t;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  boost*=.92;
+  let target=.08+.06*Math.sin(t*2);
+  if(state==='listen'){
+    if(analyser){analyser.getByteFrequencyData(buf);target=buf.reduce((a,b)=>a+b,0)/buf.length/90}
+    else target=.15+boost*.7;
+  }else if(state==='speak')target=.25+boost*.5+.2*Math.abs(Math.sin(t*9));
+  else if(state==='think')target=.3+.1*Math.sin(t*25);
+  level+=(Math.min(target,1)-level)*.2;
+  spin+=dt*(state==='think'?6:.5);
+  const x=W/2,y=H/2,R=Math.min(W,H)*.23*(1+level*.35);
+  g.strokeStyle=g.fillStyle=S.color;g.shadowColor=S.color;g.shadowBlur=18+level*40;g.lineWidth=2;
+  const circle=(r,a=0,b=Math.PI*2)=>{g.beginPath();g.arc(x,y,Math.max(r,0),a,b);g.stroke()};
+  // HUD halkaları
+  const B=Math.min(W,H)*.45;
+  g.shadowBlur=6;g.lineWidth=1;
+  g.globalAlpha=.45;
+  for(let i=0;i<90;i++){const a=i/90*Math.PI*2+spin*.08,l=i%15?4:11;g.beginPath();g.moveTo(x+Math.cos(a)*B,y+Math.sin(a)*B);g.lineTo(x+Math.cos(a)*(B-l),y+Math.sin(a)*(B-l));g.stroke()}
+  g.globalAlpha=.25;circle(B*.86);
+  g.globalAlpha=.9;g.lineWidth=2;
+  circle(B*.86,-spin*.6,-spin*.6+.9);circle(B*.86,-spin*.6+Math.PI,-spin*.6+Math.PI+.4);
+  g.globalAlpha=1;g.shadowBlur=18+level*40;
+  if(S.style==='rings'){
+    for(let i=0;i<4;i++){const a=spin*(i%2?-1:1)*(1+i*.3);g.lineWidth=7-i;for(let j=0;j<3;j++)circle(R*(.45+i*.22),a+j*2.09,a+j*2.09+1.4)}
+    g.beginPath();g.arc(x,y,R*(.2+level*.12),0,7);g.fill();
+  }else if(S.style==='wave'){
+    for(let k=0;k<3;k++){g.globalAlpha=1-k*.3;g.beginPath();
+      for(let i=0;i<=W;i+=4){const env=Math.sin(Math.PI*i/W),v=y+Math.sin(i*.035+spin*6+k*1.7)*env*(8+level*H*.3);i?g.lineTo(i,v):g.moveTo(i,v)}
+      g.stroke()}
+  }else{
+    for(let k=0;k<3;k++){g.globalAlpha=.9-k*.25;g.beginPath();
+      for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,r=R*(1-k*.14)+Math.sin(a*(3+k)+spin*3+t)*(4+level*22);g.lineTo(x+Math.cos(a+spin*k*.3)*r,y+Math.sin(a+spin*k*.3)*r)}
+      g.closePath();g.stroke()}
+    const gr=g.createRadialGradient(x,y,0,x,y,R*.65);gr.addColorStop(0,'#fff');gr.addColorStop(.35,S.color);gr.addColorStop(1,'transparent');
+    g.globalAlpha=.5+level*.5;g.fillStyle=gr;g.beginPath();g.arc(x,y,R*.65,0,7);g.fill();
+  }
+  g.globalAlpha=1;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopListen();hush()}});
+apply();voices();requestAnimationFrame(draw);
+</script>
+</body>
+</html>
